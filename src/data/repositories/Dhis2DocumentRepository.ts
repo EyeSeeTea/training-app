@@ -48,7 +48,7 @@ async function transformFile(blob: Blob, mime: string): Promise<Blob> {
         return new Promise(resolve => {
             Resizer.imageFileResizer(blob, 600, 600, "PNG", 100, 0, blob => resolve(blob as Blob), "blob");
         });
-    } else if ((import.meta as any).env?.DEV && mime === "image/gif") {
+    } else if (isDev() && mime === "image/gif") {
         try {
             const ffmpeg = createFFmpeg({ corePath: "https://unpkg.com/@ffmpeg/core/dist/ffmpeg-core.js" });
 
@@ -92,4 +92,14 @@ function arrayBufferToString(buffer: ArrayBuffer, encoding = "UTF-8"): Promise<s
 
         reader.readAsText(blob, encoding);
     });
+}
+
+// Read only import.meta.env.DEV: Vite inlines a bare import.meta.env as an object with all the
+// host app's VITE_* variables. Hosts not built with Vite have no import.meta.env: not in dev.
+function isDev(): boolean {
+    try {
+        return import.meta.env.DEV;
+    } catch {
+        return false;
+    }
 }
